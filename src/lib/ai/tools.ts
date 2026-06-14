@@ -5,90 +5,114 @@ import { callMCPTool } from "@/lib/mcp/client";
 export const kapruTools = {
   searchProducts: tool({
     description:
-      "Search the Kapruka catalog for products. Use when the user describes what they want to buy or is looking for gift ideas.",
+      "Search for products on Kapruka by keyword. Returns ranked list with prices, stock status, images, and URLs. Use when the user describes what they want to buy or is looking for gift ideas.",
     inputSchema: z.object({
-      query: z.string().describe("Search query describing the product or gift"),
-      category: z.string().optional().describe("Optional category filter"),
-      maxPrice: z.number().optional().describe("Maximum price in LKR"),
-      minPrice: z.number().optional().describe("Minimum price in LKR"),
+      q: z.string().min(3).describe("Search query (min 3 chars), e.g. 'birthday cake', 'roses', 'tea gift'"),
+      category: z.string().optional().describe("Category filter, e.g. 'Birthday', 'Flowers'"),
+      limit: z.number().optional().default(5).describe("Results per page, 1-50 (default 5)"),
+      min_price: z.number().optional().describe("Minimum price in LKR"),
+      max_price: z.number().optional().describe("Maximum price in LKR"),
+      sort: z.enum(["relevance", "price_asc", "price_desc", "newest", "bestseller"]).optional().describe("Sort order"),
+      in_stock_only: z.boolean().optional().default(true).describe("Only show in-stock items"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
     }),
-    execute: async ({ query, category, maxPrice, minPrice }) => {
-      const args: Record<string, unknown> = { query };
-      if (category) args.category = category;
-      if (maxPrice) args.maxPrice = maxPrice;
-      if (minPrice) args.minPrice = minPrice;
-      return await callMCPTool("search_products", args);
+    execute: async (params) => {
+      return await callMCPTool("kapruka_search_products", { ...params, response_format: "json" });
     },
   }),
 
-  browseCategories: tool({
+  listCategories: tool({
     description:
-      "Browse available product categories on Kapruka. Use when the user wants to explore what's available.",
+      "List top-level Kapruka product categories. Use when the user wants to explore what's available or browse categories.",
     inputSchema: z.object({
-      parentCategory: z
-        .string()
-        .optional()
-        .describe("Parent category to browse subcategories of"),
+      depth: z.number().optional().default(1).describe("Sub-category levels: 1 or 2"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
     }),
-    execute: async ({ parentCategory }) => {
-      const args: Record<string, unknown> = {};
-      if (parentCategory) args.parentCategory = parentCategory;
-      return await callMCPTool("browse_categories", args);
+    execute: async (params) => {
+      return await callMCPTool("kapruka_list_categories", { ...params, response_format: "json" });
     },
   }),
 
-  getDeliveryQuote: tool({
+  getProduct: tool({
     description:
-      "Get a delivery quote for an address in Sri Lanka. Use when the user mentions a delivery address or asks about shipping.",
+      "Get full details for a single Kapruka product by its product ID. Use when you need more info about a specific product the user is interested in.",
     inputSchema: z.object({
-      city: z.string().describe("Delivery city"),
-      district: z.string().describe("Delivery district"),
-      productIds: z
-        .array(z.string())
-        .describe("Product IDs to deliver"),
+      product_id: z.string().describe("Kapruka product ID, e.g. 'cake00ka002034'"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
     }),
-    execute: async ({ city, district, productIds }) => {
-      return await callMCPTool("get_delivery_quote", {
-        city,
-        district,
-        productIds,
-      });
+    execute: async (params) => {
+      return await callMCPTool("kapruka_get_product", { ...params, response_format: "json" });
+    },
+  }),
+
+  listDeliveryCities: tool({
+    description:
+      "List or search Sri Lankan cities Kapruka delivers to. Use when user mentions a city and you need to verify it's deliverable, or to help them pick a valid city.",
+    inputSchema: z.object({
+      query: z.string().optional().describe("Partial match filter, e.g. 'colombo', 'galle'"),
+      limit: z.number().optional().default(10).describe("Max results, 1-50"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
+    }),
+    execute: async (params) => {
+      return await callMCPTool("kapruka_list_delivery_cities", { ...params, response_format: "json" });
+    },
+  }),
+
+  checkDelivery: tool({
+    description:
+      "Check whether Kapruka can deliver to a given city on a given date, and at what rate. Use when user mentions delivery address or asks about shipping.",
+    inputSchema: z.object({
+      city: z.string().describe("Canonical city name, e.g. 'Colombo 03', 'Galle'"),
+      delivery_date: z.string().optional().describe("YYYY-MM-DD format; defaults to today"),
+      product_id: z.string().optional().describe("Optional product ID to check perishable warnings"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
+    }),
+    execute: async (params) => {
+      return await callMCPTool("kapruka_check_delivery", { ...params, response_format: "json" });
     },
   }),
 
   createOrder: tool({
     description:
-      "Create a guest checkout order on Kapruka. Only use after the user has confirmed all details: items, delivery address, date, and optional gift message.",
+      "Create a guest-checkout order on Kapruka and return a click-to-pay link. Only use after confirming ALL details with the user: items, recipient, delivery address, date.",
     inputSchema: z.object({
-      items: z
-        .array(
-          z.object({
-            productId: z.string(),
-            quantity: z.number(),
-          })
-        )
-        .describe("Items to order"),
-      recipientName: z.string().describe("Recipient's full name"),
-      address: z.string().describe("Full delivery address"),
-      city: z.string().describe("Delivery city"),
-      district: z.string().describe("Delivery district"),
-      deliveryDate: z.string().optional().describe("Preferred delivery date (YYYY-MM-DD)"),
-      giftMessage: z.string().optional().describe("Optional gift message"),
-      senderName: z.string().optional().describe("Sender's name"),
+      cart: z.array(z.object({
+        product_id: z.string().describe("Kapruka product ID"),
+        quantity: z.number().optional().default(1).describe("Quantity, 1-99"),
+        icing_text: z.string().optional().describe("Icing text for cakes only"),
+      })).describe("1-30 items to order"),
+      recipient: z.object({
+        name: z.string().describe("Recipient's full name"),
+        phone: z.string().describe("Recipient phone number (E.164 or local format)"),
+      }).describe("Who receives the delivery"),
+      delivery: z.object({
+        address: z.string().describe("Full delivery address"),
+        city: z.string().describe("Must be a Kapruka-deliverable city"),
+        location_type: z.enum(["house", "apartment", "office", "other"]).optional().default("house"),
+        date: z.string().describe("Delivery date YYYY-MM-DD (today or future)"),
+        instructions: z.string().optional().describe("Special delivery instructions"),
+      }).describe("Delivery details"),
+      sender: z.object({
+        name: z.string().describe("Sender's name"),
+        anonymous: z.boolean().optional().default(false).describe("Hide sender name from recipient"),
+      }).describe("Who is sending the gift"),
+      gift_message: z.string().optional().describe("Gift message, up to 300 chars"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
     }),
-    execute: async (args) => {
-      return await callMCPTool("create_order", args);
+    execute: async (params) => {
+      return await callMCPTool("kapruka_create_order", { ...params, response_format: "json" });
     },
   }),
 
   trackOrder: tool({
     description:
-      "Track an existing Kapruka order. Use when the user provides an order ID.",
+      "Track an existing Kapruka order by order number. Use when the user provides their order number from confirmation email.",
     inputSchema: z.object({
-      orderId: z.string().describe("The Kapruka order ID to track"),
+      order_number: z.string().describe("Kapruka order number, e.g. 'VIMP34456CB2'"),
+      response_format: z.literal("json").optional().default("json").describe("Always use json"),
     }),
-    execute: async ({ orderId }) => {
-      return await callMCPTool("track_order", { orderId });
+    execute: async (params) => {
+      return await callMCPTool("kapruka_track_order", { ...params, response_format: "json" });
     },
   }),
 };
