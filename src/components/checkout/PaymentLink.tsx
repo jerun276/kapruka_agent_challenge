@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Confetti } from "@/components/ui/Confetti";
 
 interface PaymentLinkProps {
   url: string;
@@ -10,7 +11,9 @@ interface PaymentLinkProps {
 
 export function PaymentLink({ url, total, orderId }: PaymentLinkProps) {
   return (
-    <motion.div
+    <>
+      <Confetti />
+      <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className="mt-3 p-4 rounded-2xl bg-gradient-to-r from-brand to-brand-deep text-white"
@@ -31,5 +34,6 @@ export function PaymentLink({ url, total, orderId }: PaymentLinkProps) {
         Pay Rs. {total.toLocaleString()} →
       </a>
     </motion.div>
+    </>
   );
 }
