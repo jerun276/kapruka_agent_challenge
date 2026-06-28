@@ -19,9 +19,12 @@ export interface Product {
   id: string;
   name: string;
   price: number;
+  compareAtPrice?: number | null;
   image: string;
   description: string;
   category: string;
+  inStock?: boolean;
+  stockLevel?: "high" | "medium" | "low" | null;
 }
 
 export interface ChatMessage {

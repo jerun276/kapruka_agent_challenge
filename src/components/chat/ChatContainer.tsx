@@ -3,11 +3,15 @@
 import { useChat } from "@ai-sdk/react";
 import { useCallback, useMemo, useEffect, useRef } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { Header } from "@/components/layout/Header";
 import { MessageList } from "./MessageList";
 import { ChatInput } from "./ChatInput";
 import { QuickReplies } from "./QuickReplies";
 import { CartSummary } from "@/components/cart/CartSummary";
+import { ProductModal } from "@/components/products/ProductModal";
+import { GiftWrapAnimation } from "@/components/ui/GiftWrapAnimation";
 import { useCart } from "@/hooks/useCart";
 import { parseAssistantMessage } from "@/lib/ai/message-parser";
 import { useState } from "react";
@@ -42,6 +46,8 @@ const transport = new DefaultChatTransport({ api: "/api/chat" });
 
 export function ChatContainer() {
   const [cartOpen, setCartOpen] = useState(false);
+  const [viewProduct, setViewProduct] = useState<Product | null>(null);
+  const [showGiftWrap, setShowGiftWrap] = useState(false);
   const { addProduct, count, clearCart } = useCart();
   const orderPlacedRef = useRef(false);
 
@@ -103,6 +109,7 @@ export function ChatContainer() {
     if (textContent.includes("```paymentlink") && !orderPlacedRef.current) {
       orderPlacedRef.current = true;
       clearCart();
+      setShowGiftWrap(true);
     }
   }, [lastAssistantMessage, isLoading, clearCart]);
 
@@ -118,6 +125,7 @@ export function ChatContainer() {
         isLoading={isLoading}
         onAddToCart={handleAddToCart}
         onQuickReply={handleSend}
+        onViewProduct={setViewProduct}
       />
 
       {error && (
@@ -151,6 +159,28 @@ export function ChatContainer() {
       />
 
       <CartSummary open={cartOpen} onClose={() => setCartOpen(false)} />
+
+      <ProductModal
+        product={viewProduct}
+        onClose={() => setViewProduct(null)}
+        onAdd={handleAddToCart}
+      />
+
+      <AnimatePresence>
+        {showGiftWrap && (
+          <GiftWrapAnimation
+            onComplete={() => {
+              setShowGiftWrap(false);
+              confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ["#402970", "#f8da08", "#ffffff", "#2d1d50"],
+              });
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

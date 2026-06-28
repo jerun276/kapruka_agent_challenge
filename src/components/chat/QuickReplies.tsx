@@ -14,14 +14,19 @@ export function QuickReplies({ options, onSelect }: QuickRepliesProps) {
       animate={{ opacity: 1, y: 0 }}
       className="flex gap-2 overflow-x-auto scrollbar-hide px-4 py-2"
     >
-      {options.map((option) => (
-        <button
+      {options.map((option, i) => (
+        <motion.button
           key={option}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: i * 0.05, type: "spring", stiffness: 400, damping: 25 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.93 }}
           onClick={() => onSelect(option)}
-          className="flex-shrink-0 neu-button px-4 py-2 rounded-full text-sm font-medium text-brand-deep hover:bg-accent hover:text-brand-deep transition-colors"
+          className="shrink-0 neu-button px-4 py-2 rounded-full text-sm font-medium text-brand-deep hover:bg-accent hover:text-brand-deep transition-colors"
         >
           {option}
-        </button>
+        </motion.button>
       ))}
     </motion.div>
   );
