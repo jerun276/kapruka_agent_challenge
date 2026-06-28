@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { useState, useCallback, useMemo } from "react";
+import { useCallback, useMemo, useEffect, useRef } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Header } from "@/components/layout/Header";
 import { MessageList } from "./MessageList";
@@ -9,9 +9,9 @@ import { ChatInput } from "./ChatInput";
 import { QuickReplies } from "./QuickReplies";
 import { CartSummary } from "@/components/cart/CartSummary";
 import { useCart } from "@/hooks/useCart";
-import { detectLanguage } from "@/lib/language/detector";
 import { parseAssistantMessage } from "@/lib/ai/message-parser";
-import type { Language, Product } from "@/lib/types";
+import { useState } from "react";
+import type { Product } from "@/lib/types";
 
 const INITIAL_GREETING: UIMessage = {
   id: "greeting",
@@ -24,19 +24,26 @@ const INITIAL_GREETING: UIMessage = {
   ],
 };
 
-export function ChatContainer() {
-  const [language, setLanguage] = useState<Language>("en");
-  const [cartOpen, setCartOpen] = useState(false);
-  const { addProduct, count } = useCart();
+const INITIAL_QUICK_REPLIES = [
+  "🎁 Find a gift",
+  "🔍 Browse products",
+  "🛒 Track my order",
+  "💬 Just browsing",
+];
 
-  const transport = useMemo(
-    () =>
-      new DefaultChatTransport({
-        api: "/api/chat",
-        body: { language },
-      }),
-    [language]
-  );
+const FALLBACK_QUICK_REPLIES = [
+  "Show me more options",
+  "Add to cart",
+  "I want to checkout",
+  "Help me choose",
+];
+
+const transport = new DefaultChatTransport({ api: "/api/chat" });
+
+export function ChatContainer() {
+  const [cartOpen, setCartOpen] = useState(false);
+  const { addProduct, count, clearCart } = useCart();
+  const orderPlacedRef = useRef(false);
 
   const { messages, sendMessage, status } = useChat({
     transport,
@@ -47,10 +54,6 @@ export function ChatContainer() {
 
   const handleSend = useCallback(
     (text: string) => {
-      const detected = detectLanguage(text);
-      if (detected !== "en") {
-        setLanguage(detected);
-      }
       sendMessage({ text });
     },
     [sendMessage]
@@ -72,21 +75,40 @@ export function ChatContainer() {
   }, [messages]);
 
   const currentQuickReplies = useMemo(() => {
-    if (!lastAssistantMessage) return [];
+    if (!lastAssistantMessage) return INITIAL_QUICK_REPLIES;
     const textContent = lastAssistantMessage.parts
       .filter(
         (part): part is { type: "text"; text: string } => part.type === "text"
       )
       .map((part) => part.text)
       .join("");
-    return parseAssistantMessage(textContent).quickReplies;
+    const parsed = parseAssistantMessage(textContent);
+    if (parsed.quickReplies.length > 0) return parsed.quickReplies;
+
+    if (parsed.products.length > 0) {
+      return ["Tell me more about the first one", "Show cheaper options", "Add to cart", "Search something else"];
+    }
+    if (textContent.toLowerCase().includes("order") || textContent.toLowerCase().includes("checkout")) {
+      return ["Yes, proceed", "Change address", "Add more items", "Cancel"];
+    }
+    return FALLBACK_QUICK_REPLIES;
   }, [lastAssistantMessage]);
+
+  useEffect(() => {
+    if (!lastAssistantMessage || isLoading) return;
+    const textContent = lastAssistantMessage.parts
+      .filter((part): part is { type: "text"; text: string } => part.type === "text")
+      .map((part) => part.text)
+      .join("");
+    if (textContent.includes("```paymentlink") && !orderPlacedRef.current) {
+      orderPlacedRef.current = true;
+      clearCart();
+    }
+  }, [lastAssistantMessage, isLoading, clearCart]);
 
   return (
     <div className="h-full flex flex-col">
       <Header
-        language={language}
-        onLanguageChange={setLanguage}
         cartCount={count}
         onCartClick={() => setCartOpen(true)}
       />
@@ -105,11 +127,7 @@ export function ChatContainer() {
       <ChatInput
         onSend={handleSend}
         disabled={isLoading}
-        placeholder={
-          language === "si"
-            ? "පණිවිඩයක් ටයිප් කරන්න..."
-            : "Type a message..."
-        }
+        placeholder="Type a message..."
       />
 
       <CartSummary open={cartOpen} onClose={() => setCartOpen(false)} />

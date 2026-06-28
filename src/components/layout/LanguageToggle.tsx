@@ -12,6 +12,7 @@ const languages: { value: Language; label: string }[] = [
   { value: "en", label: "EN" },
   { value: "si", label: "සි" },
   { value: "tanglish", label: "TG" },
+  { value: "taminglish", label: "TM" },
 ];
 
 export function LanguageToggle({ current, onChange }: LanguageToggleProps) {

@@ -24,6 +24,19 @@ function getTextContent(message: UIMessage): string {
     .join("");
 }
 
+function ProductSkeleton() {
+  return (
+    <div className="mt-3 -mx-1 flex gap-3 overflow-hidden">
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="min-w-45 h-55 rounded-2xl bg-surface animate-pulse"
+        />
+      ))}
+    </div>
+  );
+}
+
 export function MessageList({
   messages,
   isLoading,
@@ -38,7 +51,7 @@ export function MessageList({
 
   return (
     <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-      {messages.map((msg) => {
+      {messages.map((msg, index) => {
         const textContent = getTextContent(msg);
 
         if (msg.role === "user") {
@@ -46,6 +59,16 @@ export function MessageList({
         }
 
         const parsed = parseAssistantMessage(textContent);
+        const isLastMessage = index === messages.length - 1;
+        const hasIncompleteProductBlock =
+          isLastMessage &&
+          isLoading &&
+          /```products\n[\s\S]*$/.test(textContent) &&
+          parsed.products.length === 0;
+
+        if (!parsed.text && !parsed.products.length && !parsed.paymentLink && !hasIncompleteProductBlock) {
+          return null;
+        }
 
         return (
           <ChatBubble key={msg.id} content={parsed.text}>
@@ -57,6 +80,7 @@ export function MessageList({
                 />
               </div>
             )}
+            {hasIncompleteProductBlock && <ProductSkeleton />}
             {parsed.paymentLink && (
               <PaymentLink
                 url={parsed.paymentLink.url}

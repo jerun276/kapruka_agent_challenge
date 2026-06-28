@@ -1,36 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { LanguageToggle } from "./LanguageToggle";
-import type { Language } from "@/lib/types";
 
 interface HeaderProps {
-  language: Language;
-  onLanguageChange: (lang: Language) => void;
   cartCount: number;
   onCartClick: () => void;
 }
 
-export function Header({
-  language,
-  onLanguageChange,
-  cartCount,
-  onCartClick,
-}: HeaderProps) {
+export function Header({ cartCount, onCartClick }: HeaderProps) {
   return (
     <header className="flex items-center justify-between px-4 py-3 border-b border-line bg-white/80 backdrop-blur-sm">
-      <div className="flex items-center gap-3">
-        <Image src="/kapru-logo.svg" alt="Kapru" width={36} height={36} />
-        <div>
-          <h1 className="text-base font-bold text-brand-deep leading-tight">
-            Kapru
-          </h1>
-          <p className="text-[11px] text-ink-soft">by Kapruka</p>
-        </div>
+      <div className="flex items-center gap-2">
+        <Image src="/favicon-96x96.png" alt="Kapru" width={32} height={32} />
+        <Image
+          src="/kapruka_logo_word.webp"
+          alt="Kapruka"
+          width={100}
+          height={28}
+          className="h-7 w-auto"
+        />
       </div>
 
       <div className="flex items-center gap-3">
-        <LanguageToggle current={language} onChange={onLanguageChange} />
         <button
           onClick={onCartClick}
           className="relative neu-button p-2.5 rounded-full"

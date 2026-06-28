@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Kapru — Your Gift-Finding Buddy at Kapruka",
   description:
     "Chat with Kapru to discover and buy the perfect gift on Kapruka. Sinhala, English, and Tanglish supported.",
+  icons: {
+    icon: "/favicon-96x96.png",
+  },
   openGraph: {
     title: "Kapru — AI Shopping Agent",
     description: "Find the perfect gift through conversation.",

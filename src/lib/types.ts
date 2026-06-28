@@ -1,4 +1,4 @@
-export type Language = "en" | "si" | "tanglish";
+export type Language = "en" | "si" | "tanglish" | "taminglish";
 
 export interface CartItem {
   productId: string;

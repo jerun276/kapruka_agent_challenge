@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -11,6 +11,12 @@ interface ChatInputProps {
 export function ChatInput({ onSend, disabled, placeholder }: ChatInputProps) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!disabled) {
+      inputRef.current?.focus();
+    }
+  }, [disabled]);
 
   const handleSubmit = () => {
     const trimmed = value.trim();
@@ -38,6 +44,7 @@ export function ChatInput({ onSend, disabled, placeholder }: ChatInputProps) {
           placeholder={placeholder || "Type a message..."}
           disabled={disabled}
           rows={1}
+          autoFocus
           className="w-full bg-transparent text-sm text-ink resize-none outline-none placeholder:text-ink-soft/60"
           style={{ maxHeight: "120px" }}
         />
