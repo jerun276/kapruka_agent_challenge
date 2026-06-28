@@ -45,7 +45,7 @@ export function ChatContainer() {
   const { addProduct, count, clearCart } = useCart();
   const orderPlacedRef = useRef(false);
 
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, error } = useChat({
     transport,
     messages: [INITIAL_GREETING],
   });
@@ -119,6 +119,26 @@ export function ChatContainer() {
         onAddToCart={handleAddToCart}
         onQuickReply={handleSend}
       />
+
+      {error && (
+        <div className="mx-4 mb-2 flex items-start gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-500 shrink-0 mt-0.5">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <p className="font-medium text-red-700">Something went wrong</p>
+            <p className="text-red-600/80 text-xs mt-0.5">
+              {error.message.includes("fetch") || error.message.includes("network")
+                ? "Couldn't reach the server. Please check your connection and try again."
+                : error.message.includes("429")
+                ? "Too many requests. Please wait a moment and try again."
+                : "An unexpected error occurred. Please try sending your message again."}
+            </p>
+          </div>
+        </div>
+      )}
 
       {currentQuickReplies.length > 0 && !isLoading && (
         <QuickReplies options={currentQuickReplies} onSelect={handleSend} />

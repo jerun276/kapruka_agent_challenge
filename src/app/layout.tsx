@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kapru — Your Gift-Finding Buddy at Kapruka",
+  title: "Kapru - Your Gift-Finding Buddy at Kapruka",
   description:
     "Chat with Kapru to discover and buy the perfect gift on Kapruka. Sinhala, English, and Tanglish supported.",
   icons: {
