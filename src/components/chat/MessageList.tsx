@@ -10,6 +10,7 @@ import { PaymentLink } from "@/components/checkout/PaymentLink";
 import { AddressPicker } from "@/components/customer/AddressPicker";
 import { OrderHistoryList } from "@/components/customer/OrderHistoryList";
 import { OrderTrackingTimeline } from "@/components/customer/OrderTrackingTimeline";
+import { GiftMessagePicker } from "@/components/checkout/GiftMessagePicker";
 import { parseAssistantMessage } from "@/lib/ai/message-parser";
 import type { UIMessage } from "ai";
 import type { Product, CustomerAddress, OrderHistoryItem } from "@/lib/types";
@@ -24,6 +25,7 @@ interface MessageListProps {
   onNewAddress?: () => void;
   onTrackOrder?: (ref: string) => void;
   onReorder?: (order: OrderHistoryItem) => void;
+  onSelectGiftMessage?: (text: string) => void;
 }
 
 function getTextContent(message: UIMessage): string {
@@ -56,6 +58,7 @@ export function MessageList({
   onNewAddress,
   onTrackOrder,
   onReorder,
+  onSelectGiftMessage,
 }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -135,6 +138,12 @@ export function MessageList({
             )}
             {parsed.tracking && (
               <OrderTrackingTimeline tracking={parsed.tracking} />
+            )}
+            {parsed.giftMessages.length > 0 && onSelectGiftMessage && (
+              <GiftMessagePicker
+                messages={parsed.giftMessages}
+                onSelect={onSelectGiftMessage}
+              />
             )}
           </ChatBubble>
         );

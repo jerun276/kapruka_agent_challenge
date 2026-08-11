@@ -4,12 +4,14 @@ import type { CartItem, DeliveryInfo } from "@/lib/types";
 
 interface CartState {
   items: CartItem[];
+  budget: number | null;
   deliveryInfo: DeliveryInfo | null;
   deliveryDate: string | null;
   giftMessage: string | null;
   addItem: (item: Omit<CartItem, "qty">) => void;
   removeItem: (productId: string) => void;
   updateQty: (productId: string, qty: number) => void;
+  setBudget: (amount: number | null) => void;
   setDeliveryInfo: (info: DeliveryInfo) => void;
   setDeliveryDate: (date: string) => void;
   setGiftMessage: (message: string) => void;
@@ -21,6 +23,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      budget: null,
       deliveryInfo: null,
       deliveryDate: null,
       giftMessage: null,
@@ -57,6 +60,7 @@ export const useCartStore = create<CartState>()(
                 ),
         })),
 
+      setBudget: (amount) => set({ budget: amount }),
       setDeliveryInfo: (info) => set({ deliveryInfo: info }),
       setDeliveryDate: (date) => set({ deliveryDate: date }),
       setGiftMessage: (message) => set({ giftMessage: message }),
@@ -64,6 +68,7 @@ export const useCartStore = create<CartState>()(
       clearCart: () =>
         set({
           items: [],
+          budget: null,
           deliveryInfo: null,
           deliveryDate: null,
           giftMessage: null,

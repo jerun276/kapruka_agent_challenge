@@ -8,6 +8,8 @@ interface ParsedMessage {
   addresses: CustomerAddress[];
   orders: OrderHistoryItem[];
   tracking: OrderTracking | null;
+  budget: number | null;
+  giftMessages: { emoji: string; text: string }[];
 }
 
 export function stripRawBlocks(raw: string): string {
@@ -18,8 +20,10 @@ export function stripRawBlocks(raw: string): string {
   text = text.replace(/```addresses\n[\s\S]*?```/g, "").trim();
   text = text.replace(/```orders\n[\s\S]*?```/g, "").trim();
   text = text.replace(/```tracking\n[\s\S]*?```/g, "").trim();
+  text = text.replace(/```budget\n[\s\S]*?```/g, "").trim();
+  text = text.replace(/```giftmessages\n[\s\S]*?```/g, "").trim();
   // Strip incomplete blocks still streaming in
-  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking)\n[\s\S]*$/g, "").trim();
+  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking|budget|giftmessages)\n[\s\S]*$/g, "").trim();
   return text;
 }
 
@@ -31,6 +35,8 @@ export function parseAssistantMessage(raw: string): ParsedMessage {
   let addresses: CustomerAddress[] = [];
   let orders: OrderHistoryItem[] = [];
   let tracking: OrderTracking | null = null;
+  let budget: number | null = null;
+  let giftMessages: { emoji: string; text: string }[] = [];
 
   const productsMatch = text.match(/```products\n([\s\S]*?)```/);
   if (productsMatch) {
@@ -80,8 +86,25 @@ export function parseAssistantMessage(raw: string): ParsedMessage {
     text = text.replace(/```tracking\n[\s\S]*?```/, "").trim();
   }
 
-  // Strip any remaining incomplete blocks
-  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking)\n[\s\S]*$/g, "").trim();
+  const budgetMatch = text.match(/```budget\n([\s\S]*?)```/);
+  if (budgetMatch) {
+    try {
+      const parsed = JSON.parse(budgetMatch[1]);
+      budget = typeof parsed === "number" ? parsed : parsed.amount ?? null;
+    } catch {}
+    text = text.replace(/```budget\n[\s\S]*?```/, "").trim();
+  }
 
-  return { text, products, quickReplies, paymentLink, addresses, orders, tracking };
+  const giftMessagesMatch = text.match(/```giftmessages\n([\s\S]*?)```/);
+  if (giftMessagesMatch) {
+    try {
+      giftMessages = JSON.parse(giftMessagesMatch[1]);
+    } catch {}
+    text = text.replace(/```giftmessages\n[\s\S]*?```/, "").trim();
+  }
+
+  // Strip any remaining incomplete blocks
+  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking|budget|giftmessages)\n[\s\S]*$/g, "").trim();
+
+  return { text, products, quickReplies, paymentLink, addresses, orders, tracking, budget, giftMessages };
 }

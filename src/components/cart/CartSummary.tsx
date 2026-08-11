@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { CartItem } from "./CartItem";
+import { BudgetBar } from "./BudgetBar";
 import { useCart } from "@/hooks/useCart";
 
 interface CartSummaryProps {
@@ -10,7 +11,7 @@ interface CartSummaryProps {
 }
 
 export function CartSummary({ open, onClose }: CartSummaryProps) {
-  const { items, total, removeItem, updateQty } = useCart();
+  const { items, total, budget, removeItem, updateQty } = useCart();
 
   return (
     <AnimatePresence>
@@ -49,6 +50,10 @@ export function CartSummary({ open, onClose }: CartSummaryProps) {
                 ✕
               </motion.button>
             </div>
+
+            {budget && (
+              <BudgetBar budget={budget} spent={total} />
+            )}
 
             <div className="flex-1 overflow-y-auto px-5 py-3">
               {items.length === 0 ? (

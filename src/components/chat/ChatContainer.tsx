@@ -48,8 +48,12 @@ export function ChatContainer() {
   const [cartOpen, setCartOpen] = useState(false);
   const [viewProduct, setViewProduct] = useState<Product | null>(null);
   const [showGiftWrap, setShowGiftWrap] = useState(false);
-  const { addProduct, count, clearCart } = useCart();
+  const { addProduct, count, clearCart, setBudget } = useCart();
   const orderPlacedRef = useRef(false);
+
+  useEffect(() => {
+    clearCart();
+  }, []);
 
   const { messages, sendMessage, status, error } = useChat({
     transport,
@@ -57,6 +61,35 @@ export function ChatContainer() {
   });
 
   const isLoading = status === "streaming" || status === "submitted";
+  const retryCountRef = useRef(0);
+
+  useEffect(() => {
+    if (isLoading || messages.length < 2) return;
+    const last = messages[messages.length - 1];
+    if (last.role !== "assistant") return;
+
+    const textContent = last.parts
+      .filter((part): part is { type: "text"; text: string } => part.type === "text")
+      .map((part) => part.text)
+      .join("")
+      .trim();
+
+    if (!textContent && retryCountRef.current < 1) {
+      retryCountRef.current++;
+      const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
+      if (lastUserMsg) {
+        const userText = lastUserMsg.parts
+          .filter((part): part is { type: "text"; text: string } => part.type === "text")
+          .map((part) => part.text)
+          .join("");
+        if (userText) {
+          sendMessage({ text: userText });
+        }
+      }
+    } else if (textContent) {
+      retryCountRef.current = 0;
+    }
+  }, [messages, isLoading, sendMessage]);
 
   const handleSend = useCallback(
     (text: string) => {
@@ -100,6 +133,13 @@ export function ChatContainer() {
     [sendMessage]
   );
 
+  const handleSelectGiftMessage = useCallback(
+    (text: string) => {
+      sendMessage({ text: `Gift message: "${text}"` });
+    },
+    [sendMessage]
+  );
+
   const lastAssistantMessage = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       if (messages[i].role === "assistant") return messages[i];
@@ -121,6 +161,9 @@ export function ChatContainer() {
     if (parsed.products.length > 0) {
       return ["Tell me more about the first one", "Show cheaper options", "Add to cart", "Search something else"];
     }
+    if (textContent.toLowerCase().includes("delivery address") || textContent.toLowerCase().includes("recipient")) {
+      return ["🏠 Use saved address", "❌ Cancel order"];
+    }
     if (textContent.toLowerCase().includes("order") || textContent.toLowerCase().includes("checkout")) {
       return ["Yes, proceed", "Change address", "Add more items", "Cancel"];
     }
@@ -138,7 +181,11 @@ export function ChatContainer() {
       clearCart();
       setShowGiftWrap(true);
     }
-  }, [lastAssistantMessage, isLoading, clearCart]);
+    const parsed = parseAssistantMessage(textContent);
+    if (parsed.budget !== null) {
+      setBudget(parsed.budget);
+    }
+  }, [lastAssistantMessage, isLoading, clearCart, setBudget]);
 
   return (
     <div className="h-full flex flex-col">
@@ -157,6 +204,7 @@ export function ChatContainer() {
         onNewAddress={handleNewAddress}
         onTrackOrder={handleTrackOrder}
         onReorder={handleReorder}
+        onSelectGiftMessage={handleSelectGiftMessage}
       />
 
       {error && (
