@@ -28,19 +28,29 @@ export async function callMCPTool(
   args: Record<string, unknown>
 ): Promise<unknown> {
   const wrappedArgs = { params: args };
-  try {
-    const client = await getClient();
-    const result = await client.callTool({ name: toolName, arguments: wrappedArgs });
-    return result.content;
-  } catch (error) {
-    mcpClient = null;
+  const maxRetries = 2;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const client = await getClient();
       const result = await client.callTool({ name: toolName, arguments: wrappedArgs });
       return result.content;
-    } catch (retryError) {
+    } catch (error) {
       mcpClient = null;
-      const message = retryError instanceof Error ? retryError.message : "Unknown MCP error";
+
+      const message = error instanceof Error ? error.message : String(error);
+      const isRateLimit = message.includes("429") || message.toLowerCase().includes("rate");
+
+      if (isRateLimit && attempt < maxRetries) {
+        const delay = (attempt + 1) * 2000;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+
+      if (attempt < maxRetries) {
+        continue;
+      }
+
       return [{ type: "text", text: `Tool call failed: ${message}. The Kapruka service may be temporarily unavailable.` }];
     }
   }

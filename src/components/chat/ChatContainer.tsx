@@ -15,7 +15,7 @@ import { GiftWrapAnimation } from "@/components/ui/GiftWrapAnimation";
 import { useCart } from "@/hooks/useCart";
 import { parseAssistantMessage } from "@/lib/ai/message-parser";
 import { useState } from "react";
-import type { Product } from "@/lib/types";
+import type { Product, CustomerAddress, OrderHistoryItem } from "@/lib/types";
 
 const INITIAL_GREETING: UIMessage = {
   id: "greeting",
@@ -23,7 +23,7 @@ const INITIAL_GREETING: UIMessage = {
   parts: [
     {
       type: "text",
-      text: "Hey \u{1F44B} I'm Kapru — your gift-finding buddy at Kapruka. Tell me who you're shopping for and I'll find something they'll love \u{1F381}\n\n```quickreplies\n[\"\u{1F381} Find a gift\", \"\u{1F50D} Browse products\", \"\u{1F6D2} Track my order\", \"\u{1F4AC} Just browsing\"]\n```",
+      text: "Hey \u{1F44B} I'm Kapru — your gift-finding buddy at Kapruka. Tell me who you're shopping for and I'll find something they'll love \u{1F381}\n\n```quickreplies\n[\"\u{1F381} Find a gift\", \"\u{1F50D} Browse products\", \"\u{1F44B} Returning customer\", \"\u{1F6D2} Track my order\"]\n```",
     },
   ],
 };
@@ -31,8 +31,8 @@ const INITIAL_GREETING: UIMessage = {
 const INITIAL_QUICK_REPLIES = [
   "🎁 Find a gift",
   "🔍 Browse products",
+  "👋 Returning customer",
   "🛒 Track my order",
-  "💬 Just browsing",
 ];
 
 const FALLBACK_QUICK_REPLIES = [
@@ -71,6 +71,33 @@ export function ChatContainer() {
       sendMessage({ text: `Added "${product.name}" to my cart` });
     },
     [addProduct, sendMessage]
+  );
+
+  const handleSelectAddress = useCallback(
+    (address: CustomerAddress) => {
+      sendMessage({
+        text: `I'd like to deliver to ${address.name} at ${address.address}, ${address.city} (${address.phone})`,
+      });
+    },
+    [sendMessage]
+  );
+
+  const handleNewAddress = useCallback(() => {
+    sendMessage({ text: "I want to use a new address" });
+  }, [sendMessage]);
+
+  const handleTrackOrder = useCallback(
+    (ref: string) => {
+      sendMessage({ text: `Track my order ${ref}` });
+    },
+    [sendMessage]
+  );
+
+  const handleReorder = useCallback(
+    (order: OrderHistoryItem) => {
+      sendMessage({ text: `I'd like to reorder from ${order.ref} (${order.items}) — send to ${order.recipient}` });
+    },
+    [sendMessage]
   );
 
   const lastAssistantMessage = useMemo(() => {
@@ -126,6 +153,10 @@ export function ChatContainer() {
         onAddToCart={handleAddToCart}
         onQuickReply={handleSend}
         onViewProduct={setViewProduct}
+        onSelectAddress={handleSelectAddress}
+        onNewAddress={handleNewAddress}
+        onTrackOrder={handleTrackOrder}
+        onReorder={handleReorder}
       />
 
       {error && (

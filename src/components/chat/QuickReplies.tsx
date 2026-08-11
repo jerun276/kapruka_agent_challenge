@@ -12,7 +12,7 @@ export function QuickReplies({ options, onSelect }: QuickRepliesProps) {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex gap-2 overflow-x-auto scrollbar-hide px-4 py-2"
+      className="flex gap-2 overflow-x-auto scrollbar-hide px-4 py-2 bg-transparent"
     >
       {options.map((option, i) => (
         <motion.button
@@ -23,7 +23,7 @@ export function QuickReplies({ options, onSelect }: QuickRepliesProps) {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.93 }}
           onClick={() => onSelect(option)}
-          className="shrink-0 neu-button px-4 py-2 rounded-full text-sm font-medium text-brand-deep hover:bg-accent hover:text-brand-deep transition-colors"
+          className="shrink-0 px-4 py-2 rounded-full text-sm font-medium text-brand-deep border border-line hover:bg-accent hover:border-accent hover:text-brand-deep transition-colors"
         >
           {option}
         </motion.button>

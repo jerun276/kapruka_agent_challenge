@@ -7,9 +7,12 @@ import { UserBubble } from "./UserBubble";
 import { TypingIndicator } from "./TypingIndicator";
 import { ProductCarousel } from "@/components/products/ProductCarousel";
 import { PaymentLink } from "@/components/checkout/PaymentLink";
+import { AddressPicker } from "@/components/customer/AddressPicker";
+import { OrderHistoryList } from "@/components/customer/OrderHistoryList";
+import { OrderTrackingTimeline } from "@/components/customer/OrderTrackingTimeline";
 import { parseAssistantMessage } from "@/lib/ai/message-parser";
 import type { UIMessage } from "ai";
-import type { Product } from "@/lib/types";
+import type { Product, CustomerAddress, OrderHistoryItem } from "@/lib/types";
 
 interface MessageListProps {
   messages: UIMessage[];
@@ -17,6 +20,10 @@ interface MessageListProps {
   onAddToCart: (product: Product) => void;
   onQuickReply: (text: string) => void;
   onViewProduct?: (product: Product) => void;
+  onSelectAddress?: (address: CustomerAddress) => void;
+  onNewAddress?: () => void;
+  onTrackOrder?: (ref: string) => void;
+  onReorder?: (order: OrderHistoryItem) => void;
 }
 
 function getTextContent(message: UIMessage): string {
@@ -45,6 +52,10 @@ export function MessageList({
   onAddToCart,
   onQuickReply,
   onViewProduct,
+  onSelectAddress,
+  onNewAddress,
+  onTrackOrder,
+  onReorder,
 }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -85,7 +96,7 @@ export function MessageList({
           /```products\n[\s\S]*$/.test(textContent) &&
           parsed.products.length === 0;
 
-        if (!parsed.text && !parsed.products.length && !parsed.paymentLink && !hasIncompleteProductBlock) {
+        if (!parsed.text && !parsed.products.length && !parsed.paymentLink && !parsed.addresses.length && !parsed.orders.length && !parsed.tracking && !hasIncompleteProductBlock) {
           return null;
         }
 
@@ -107,6 +118,23 @@ export function MessageList({
                 total={parsed.paymentLink.total}
                 orderId={parsed.paymentLink.orderId}
               />
+            )}
+            {parsed.addresses.length > 0 && onSelectAddress && onNewAddress && (
+              <AddressPicker
+                addresses={parsed.addresses}
+                onSelect={onSelectAddress}
+                onNewAddress={onNewAddress}
+              />
+            )}
+            {parsed.orders.length > 0 && onTrackOrder && onReorder && (
+              <OrderHistoryList
+                orders={parsed.orders}
+                onTrack={onTrackOrder}
+                onReorder={onReorder}
+              />
+            )}
+            {parsed.tracking && (
+              <OrderTrackingTimeline tracking={parsed.tracking} />
             )}
           </ChatBubble>
         );

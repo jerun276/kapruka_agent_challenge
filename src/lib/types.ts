@@ -34,3 +34,32 @@ export interface ChatMessage {
   products?: Product[];
   quickReplies?: string[];
 }
+
+export interface CustomerAddress {
+  name: string;
+  address: string;
+  city: string;
+  phone: string;
+}
+
+export interface OrderHistoryItem {
+  ref: string;
+  date: string;
+  status: "Delivered" | "In Transit" | "Processing" | "Cancelled" | string;
+  items: string;
+  recipient: string;
+  total: number;
+}
+
+export interface OrderTrackingStep {
+  label: string;
+  time?: string;
+  detail?: string;
+  status: "completed" | "current" | "upcoming";
+}
+
+export interface OrderTracking {
+  ref: string;
+  eta?: string;
+  steps: OrderTrackingStep[];
+}

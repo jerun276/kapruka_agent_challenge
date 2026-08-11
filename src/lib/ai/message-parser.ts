@@ -1,10 +1,13 @@
-import type { Product } from "@/lib/types";
+import type { Product, CustomerAddress, OrderHistoryItem, OrderTracking } from "@/lib/types";
 
 interface ParsedMessage {
   text: string;
   products: Product[];
   quickReplies: string[];
   paymentLink: { url: string; total: number; orderId: string } | null;
+  addresses: CustomerAddress[];
+  orders: OrderHistoryItem[];
+  tracking: OrderTracking | null;
 }
 
 export function stripRawBlocks(raw: string): string {
@@ -12,8 +15,11 @@ export function stripRawBlocks(raw: string): string {
   text = text.replace(/```products\n[\s\S]*?```/g, "").trim();
   text = text.replace(/```quickreplies\n[\s\S]*?```/g, "").trim();
   text = text.replace(/```paymentlink\n[\s\S]*?```/g, "").trim();
+  text = text.replace(/```addresses\n[\s\S]*?```/g, "").trim();
+  text = text.replace(/```orders\n[\s\S]*?```/g, "").trim();
+  text = text.replace(/```tracking\n[\s\S]*?```/g, "").trim();
   // Strip incomplete blocks still streaming in
-  text = text.replace(/```(?:products|quickreplies|paymentlink)\n[\s\S]*$/g, "").trim();
+  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking)\n[\s\S]*$/g, "").trim();
   return text;
 }
 
@@ -22,6 +28,9 @@ export function parseAssistantMessage(raw: string): ParsedMessage {
   let products: Product[] = [];
   let quickReplies: string[] = [];
   let paymentLink: ParsedMessage["paymentLink"] = null;
+  let addresses: CustomerAddress[] = [];
+  let orders: OrderHistoryItem[] = [];
+  let tracking: OrderTracking | null = null;
 
   const productsMatch = text.match(/```products\n([\s\S]*?)```/);
   if (productsMatch) {
@@ -47,8 +56,32 @@ export function parseAssistantMessage(raw: string): ParsedMessage {
     text = text.replace(/```paymentlink\n[\s\S]*?```/, "").trim();
   }
 
-  // Strip any remaining incomplete blocks
-  text = text.replace(/```(?:products|quickreplies|paymentlink)\n[\s\S]*$/g, "").trim();
+  const addressesMatch = text.match(/```addresses\n([\s\S]*?)```/);
+  if (addressesMatch) {
+    try {
+      addresses = JSON.parse(addressesMatch[1]);
+    } catch {}
+    text = text.replace(/```addresses\n[\s\S]*?```/, "").trim();
+  }
 
-  return { text, products, quickReplies, paymentLink };
+  const ordersMatch = text.match(/```orders\n([\s\S]*?)```/);
+  if (ordersMatch) {
+    try {
+      orders = JSON.parse(ordersMatch[1]);
+    } catch {}
+    text = text.replace(/```orders\n[\s\S]*?```/, "").trim();
+  }
+
+  const trackingMatch = text.match(/```tracking\n([\s\S]*?)```/);
+  if (trackingMatch) {
+    try {
+      tracking = JSON.parse(trackingMatch[1]);
+    } catch {}
+    text = text.replace(/```tracking\n[\s\S]*?```/, "").trim();
+  }
+
+  // Strip any remaining incomplete blocks
+  text = text.replace(/```(?:products|quickreplies|paymentlink|addresses|orders|tracking)\n[\s\S]*$/g, "").trim();
+
+  return { text, products, quickReplies, paymentLink, addresses, orders, tracking };
 }

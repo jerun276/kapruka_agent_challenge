@@ -115,4 +115,54 @@ export const kapruTools = {
       return await callMCPTool("kapruka_track_order", { ...params, response_format: "json" });
     },
   }),
+
+  getCustomerDetails: tool({
+    description:
+      "Get a returning customer's profile (name, phone, language, billing). Use ONLY after the customer has explicitly typed their email address into the conversation. Never guess emails.",
+    inputSchema: z.object({
+      email: z.string().email().describe("Customer's email address — must be typed by the customer themselves"),
+      response_format: z.literal("json").optional().default("json"),
+    }),
+    execute: async ({ email, response_format }) => {
+      return await callMCPTool("kapruka_customer_details", {
+        email,
+        access_token: process.env.KAPRUKA_P2_TOKEN,
+        response_format,
+      });
+    },
+  }),
+
+  getOrderHistory: tool({
+    description:
+      "Get a customer's recent order history (references, statuses, dates, amounts, items). Use when the customer asks about past orders, wants to reorder, or asks 'where is my order?'. Requires the customer's email — only use after they have provided it.",
+    inputSchema: z.object({
+      email: z.string().email().describe("Customer's email address"),
+      limit: z.number().min(1).max(20).optional().default(5).describe("Number of orders to return, 1-20"),
+      response_format: z.literal("json").optional().default("json"),
+    }),
+    execute: async ({ email, limit, response_format }) => {
+      return await callMCPTool("kapruka_order_history", {
+        email,
+        access_token: process.env.KAPRUKA_P2_TOKEN,
+        limit,
+        response_format,
+      });
+    },
+  }),
+
+  getCustomerAddresses: tool({
+    description:
+      "Get a customer's saved delivery addresses (recipient names, streets, cities, phones). Use during checkout to offer saved addresses instead of collecting from scratch. Requires the customer's email — only use after they have provided it.",
+    inputSchema: z.object({
+      email: z.string().email().describe("Customer's email address"),
+      response_format: z.literal("json").optional().default("json"),
+    }),
+    execute: async ({ email, response_format }) => {
+      return await callMCPTool("kapruka_customer_addresses", {
+        email,
+        access_token: process.env.KAPRUKA_P2_TOKEN,
+        response_format,
+      });
+    },
+  }),
 };
