@@ -13,6 +13,7 @@
     "@ai-sdk/google": "^3.0.82",
     "@ai-sdk/openai": "^3.0.71",
     "@ai-sdk/react": "^3.0.207",
+    "@lottiefiles/dotlottie-react": "^0.19.13",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "ai": "^6.0.205",
     "canvas-confetti": "^1.9.4",

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import type { Product } from "@/lib/types";
 
@@ -26,6 +27,7 @@ function StockBadge({ level }: { level: string }) {
 }
 
 export function ProductCard({ product, onAdd, onView }: ProductCardProps) {
+  const [added, setAdded] = useState(false);
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
   const discount = hasDiscount ? getDiscountPercent(product.price, product.compareAtPrice!) : 0;
 
@@ -79,11 +81,40 @@ export function ProductCard({ product, onAdd, onView }: ProductCardProps) {
             whileTap={{ scale: 0.9 }}
             onClick={(e) => {
               e.stopPropagation();
+              if (added) return;
+              setAdded(true);
               onAdd(product);
+              setTimeout(() => setAdded(false), 1200);
             }}
-            className="px-3 py-1.5 bg-accent text-brand-deep text-xs font-bold rounded-full hover:bg-accent-hover transition-colors shadow-sm"
+            className={`px-3 py-1.5 text-xs font-bold rounded-full shadow-sm transition-colors ${
+              added
+                ? "bg-emerald-500 text-white"
+                : "bg-accent text-brand-deep hover:bg-accent-hover"
+            }`}
           >
-            Add +
+            <AnimatePresence mode="wait">
+              {added ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  ✓
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="add"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  Add +
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
         </div>
       </div>

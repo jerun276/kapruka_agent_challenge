@@ -48,6 +48,7 @@ export function ChatContainer() {
   const [cartOpen, setCartOpen] = useState(false);
   const [viewProduct, setViewProduct] = useState<Product | null>(null);
   const [showGiftWrap, setShowGiftWrap] = useState(false);
+  const [cartBounce, setCartBounce] = useState(false);
   const { addProduct, count, clearCart, setBudget } = useCart();
   const orderPlacedRef = useRef(false);
 
@@ -101,6 +102,8 @@ export function ChatContainer() {
   const handleAddToCart = useCallback(
     (product: Product) => {
       addProduct(product);
+      setCartBounce(true);
+      setTimeout(() => setCartBounce(false), 600);
       sendMessage({ text: `Added "${product.name}" to my cart` });
     },
     [addProduct, sendMessage]
@@ -192,6 +195,7 @@ export function ChatContainer() {
       <Header
         cartCount={count}
         onCartClick={() => setCartOpen(true)}
+        cartBounce={cartBounce}
       />
 
       <MessageList

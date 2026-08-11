@@ -29,7 +29,7 @@ export function CartSummary({ open, onClose }: CartSummaryProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed right-0 top-0 h-full w-[340px] max-w-[85vw] bg-brand-soft z-50 flex flex-col shadow-2xl"
+            className="fixed right-0 top-0 h-full w-85 max-w-[85vw] bg-brand-soft z-50 flex flex-col shadow-2xl"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
               <div className="flex items-center gap-2">

@@ -134,7 +134,7 @@ When emitting the budget, use this format:
 \`\`\`budget
 5000
 \`\`\`
-Only emit the budget block ONCE — when you first learn their budget. Do not repeat it in subsequent messages.
+Emit the budget block when you first learn their budget AND whenever they change or correct it. If the user says a range (e.g., "3000 to 6000"), use the upper limit as the budget amount.
 
 ## Response Format
 When showing products from search results, format them so the UI can render rich cards. Use this JSON format embedded in your response:
