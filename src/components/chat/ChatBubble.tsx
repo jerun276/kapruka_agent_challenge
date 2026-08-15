@@ -88,7 +88,7 @@ export function ChatBubble({ content, children }: ChatBubbleProps) {
         alt="Kapru"
         className="w-8 h-8 rounded-full shrink-0"
       />
-      <div className="neu-card px-4 py-3 text-sm text-ink">
+      <div className="neu-card px-4 py-3 text-sm text-ink min-w-0 overflow-hidden">
         {rendered}
         {children}
       </div>

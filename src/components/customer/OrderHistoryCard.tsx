@@ -75,40 +75,27 @@ export function OrderHistoryCard({ order, onTrack, onReorder }: OrderHistoryCard
       </div>
 
       {/* Bottom bar */}
-      <div className="flex items-center border-t border-line px-4 py-2.5 bg-brand-soft/30">
-        <div className="flex items-center gap-4 flex-1">
-          <div className="flex items-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ink-soft">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            <span className="text-[10px] text-ink-soft">Ordered on <span className="font-semibold text-ink">{order.date}</span></span>
+      <div className="border-t border-line px-4 py-2.5 bg-brand-soft/30">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] text-ink-soft truncate">
+            Ordered on <span className="font-semibold text-ink">{order.date}</span>
+          </span>
+          <div className="flex gap-2 shrink-0">
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => onTrack(order.ref)}
+              className="px-3 py-1.5 text-[11px] font-bold text-brand-deep bg-accent rounded-lg hover:bg-accent-hover transition-colors"
+            >
+              Track
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => onReorder(order)}
+              className="px-3 py-1.5 text-[11px] font-bold text-brand-deep border border-line rounded-lg hover:bg-brand-soft transition-colors"
+            >
+              Buy Again
+            </motion.button>
           </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ink-soft">
-              <path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" />
-              <path d="M4 19h16" />
-              <path d="M12 3v9" />
-            </svg>
-            <span className="text-[10px] text-ink-soft font-mono">{order.ref}</span>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => onTrack(order.ref)}
-            className="px-3.5 py-1.5 text-[11px] font-bold text-brand-deep bg-accent rounded-lg hover:bg-accent-hover transition-colors"
-          >
-            Track Package
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => onReorder(order)}
-            className="px-3.5 py-1.5 text-[11px] font-bold text-brand-deep border border-line rounded-lg hover:bg-brand-soft transition-colors"
-          >
-            Buy Again
-          </motion.button>
         </div>
       </div>
     </motion.div>

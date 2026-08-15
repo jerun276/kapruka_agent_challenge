@@ -23,7 +23,7 @@ const INITIAL_GREETING: UIMessage = {
   parts: [
     {
       type: "text",
-      text: "Hey \u{1F44B} I'm Kapru — your gift-finding buddy at Kapruka. Tell me who you're shopping for and I'll find something they'll love \u{1F381}\n\n```quickreplies\n[\"\u{1F381} Find a gift\", \"\u{1F50D} Browse products\", \"\u{1F44B} Returning customer\", \"\u{1F6D2} Track my order\"]\n```",
+      text: "Hey \u{1F44B} I'm Kapru - your gift-finding buddy at Kapruka. Tell me who you're shopping for and I'll find something they'll love \u{1F381}\n\n```quickreplies\n[\"\u{1F381} Find a gift\", \"\u{1F50D} Browse products\", \"\u{1F44B} Returning customer\", \"\u{1F6D2} Track my order\"]\n```",
     },
   ],
 };
