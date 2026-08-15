@@ -167,6 +167,9 @@ export function ChatContainer() {
     if (textContent.toLowerCase().includes("delivery address") || textContent.toLowerCase().includes("recipient")) {
       return ["🏠 Use saved address", "❌ Cancel order"];
     }
+    if (textContent.toLowerCase().includes("full name") || textContent.toLowerCase().includes("phone number") || textContent.toLowerCase().includes("sender")) {
+      return ["❌ Cancel order"];
+    }
     if (textContent.toLowerCase().includes("order") || textContent.toLowerCase().includes("checkout")) {
       return ["Yes, proceed", "Change address", "Add more items", "Cancel"];
     }
